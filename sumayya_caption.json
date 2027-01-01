@@ -1,0 +1,214 @@
+{
+ "default_topic": "tawheed",
+ "topics": {
+  "tawheed": {
+   "keywords": [],
+   "seo": "tawheed, the oneness of Allah",
+   "tags": [
+    "#tawheed",
+    "#aqidah",
+    "#oneness",
+    "#islamicreminder"
+   ],
+   "hooks": [
+    "The heart of Islam in one line ☝️",
+    "Do you really know what La ilaha illallah means? 🤍"
+   ]
+  },
+  "names": {
+   "keywords": [],
+   "seo": "the beautiful names of Allah",
+   "tags": [
+    "#asmaulhusna",
+    "#namesofallah",
+    "#aqidah",
+    "#knowallah"
+   ],
+   "hooks": [
+    "Know your Lord by His names ✨",
+    "Call on Him by this name tonight 🤍"
+   ]
+  },
+  "iman": {
+   "keywords": [],
+   "seo": "the pillars of iman",
+   "tags": [
+    "#iman",
+    "#pillarsofiman",
+    "#aqidah",
+    "#faith"
+   ],
+   "hooks": [
+    "The six pillars every Muslim must know 📖",
+    "Is your iman growing? 🌿"
+   ]
+  },
+  "qadar": {
+   "keywords": [],
+   "seo": "belief in qadar (divine decree)",
+   "tags": [
+    "#qadar",
+    "#divinedecree",
+    "#tawakkul",
+    "#aqidah"
+   ],
+   "hooks": [
+    "Why everything happens for a reason 🤍",
+    "The cure for worry about the future 🌙"
+   ]
+  },
+  "akhirah": {
+   "keywords": [],
+   "seo": "the Last Day and the Hereafter",
+   "tags": [
+    "#akhirah",
+    "#lastday",
+    "#hereafter",
+    "#aqidah"
+   ],
+   "hooks": [
+    "Are you ready for this question? ⏳",
+    "The day every deed is weighed ⚖️"
+   ]
+  },
+  "shirk": {
+   "keywords": [],
+   "seo": "protecting tawheed from shirk",
+   "tags": [
+    "#tawheed",
+    "#avoidshirk",
+    "#aqidah",
+    "#ikhlas"
+   ],
+   "hooks": [
+    "The one sin we must never die upon ☝️",
+    "A hidden danger most people miss 💡"
+   ]
+  },
+  "messengers": {
+   "keywords": [],
+   "seo": "belief in the prophets",
+   "tags": [
+    "#prophets",
+    "#messengers",
+    "#aqidah",
+    "#seerah"
+   ],
+   "hooks": [
+    "One message, every prophet ☝️",
+    "Why Muslims love every prophet 🤍"
+   ]
+  },
+  "angels": {
+   "keywords": [],
+   "seo": "belief in the angels",
+   "tags": [
+    "#angels",
+    "#unseen",
+    "#aqidah",
+    "#iman"
+   ],
+   "hooks": [
+    "Who is writing your deeds right now? ✨",
+    "What Islam teaches about angels 📖"
+   ]
+  },
+  "dua": {
+   "keywords": [],
+   "seo": "dua and closeness to Allah",
+   "tags": [
+    "#dua",
+    "#closetoallah",
+    "#aqidah",
+    "#islamicreminder"
+   ],
+   "hooks": [
+    "Allah loves to be asked 🤲",
+    "He is closer than you think 🤍"
+   ]
+  },
+  "purpose": {
+   "keywords": [],
+   "seo": "the purpose of life in Islam",
+   "tags": [
+    "#purposeoflife",
+    "#fitrah",
+    "#aqidah",
+    "#islam"
+   ],
+   "hooks": [
+    "Why were we created? 🌙",
+    "The question every soul asks 💡"
+   ]
+  },
+  "sunnah": {
+   "keywords": [],
+   "seo": "following the sunnah",
+   "tags": [
+    "#sunnah",
+    "#ahlussunnah",
+    "#aqidah",
+    "#followthesunnah"
+   ],
+   "hooks": [
+    "The safe path is the sunnah 🌿",
+    "What Ahl al-Sunnah wal-Jama'ah means 📖"
+   ]
+  }
+ },
+ "niche_tags": [
+  "#aqidah",
+  "#tawheed",
+  "#islamiccreed",
+  "#ahlussunnah",
+  "#iman"
+ ],
+ "kinds": {
+  "verse": {
+   "niche_tags": [
+    "#aqidah",
+    "#quran",
+    "#tawheed",
+    "#ahlussunnah",
+    "#iman"
+   ],
+   "seo_templates": [
+    "Know your creed: what {author} teaches about {seo}, explained simply the Ahl al-Sunnah way.",
+    "Islamic creed in one minute: {author} on {seo}, with a clear and gentle explanation.",
+    "Aqidah from the Quran: {author} on {seo}, explained for everyday life."
+   ],
+   "hooks": [
+    "A Quran verse about your creed 📖",
+    "Let this verse strengthen your iman ☝️"
+   ]
+  },
+  "hadith": {
+   "niche_tags": [
+    "#aqidah",
+    "#hadith",
+    "#sunnah",
+    "#tawheed",
+    "#ahlussunnah"
+   ],
+   "seo_templates": [
+    "Creed from the sunnah: {author} on {seo}, explained simply.",
+    "Aqidah hadith: {author} on {seo}, the Ahl al-Sunnah way, in one minute.",
+    "Know your creed: an authentic hadith on {seo}, explained gently."
+   ],
+   "hooks": [
+    "An authentic hadith about your creed 📖",
+    "What the Prophet ﷺ taught about iman 🤍"
+   ]
+  }
+ },
+ "ctas": [
+  "📌 Save this to strengthen your creed.",
+  "💬 Share your answer below, I read every comment 🤍",
+  "📤 Send this to someone learning their deen."
+ ],
+ "follows": [
+  "Follow Sumayya Hassan to know your creed, one reminder at a time ☝️",
+  "Follow for clear, gentle Aqidah, the Ahl al-Sunnah way 🤍",
+  "Follow for a daily reminder about your Lord ✨"
+ ]
+}
