@@ -8,3 +8,4 @@ imageio-ffmpeg
 tzdata>=2024.1   # time zones on Windows
 kokoro-onnx>=0.4
 soundfile
+mediapipe   # v7: measures her closed and speaking mouth

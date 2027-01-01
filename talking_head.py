@@ -157,11 +157,11 @@ def _arch_poly(w, h, sc=1, point=0.12, n=48):
     return pts
 
 
-SHAPE_BADGES = ("arch", "hexagon", "diamond", "crescent")   # window shapes (all work like the arch window)
+SHAPE_BADGES = ("arch", "hexagon", "diamond", "crescent", "octagon")   # window shapes (all work like the arch window)
 
 
 def _shape_poly(kind, w, h, sc=1):
-    """outline of the avatar window: arch | hexagon (pointed top) | diamond | crescent (round window)"""
+    """outline of the avatar window: arch | hexagon (pointed top) | diamond | crescent (round window) | octagon"""
     import math
     W_, H_ = w * sc, h * sc
     if kind == "hexagon":
@@ -169,6 +169,9 @@ def _shape_poly(kind, w, h, sc=1):
                 for a in range(30, 390, 60)]
     if kind == "diamond":
         return [(W_ / 2, 0), (W_ - 1, H_ / 2), (W_ / 2, H_ - 1), (0, H_ / 2)]
+    if kind == "octagon":      # 8 sides, flat top and bottom
+        return [(W_ / 2 + (W_ / 2 - 0.5) * math.cos(math.radians(a)), H_ / 2 + (H_ / 2 - 0.5) * math.sin(math.radians(a)))
+                for a in range(int(22.5 * 10), int(382.5 * 10), 450) for a in [a / 10]]
     if kind == "crescent":
         return [(W_ / 2 + (W_ / 2 - 0.5) * math.cos(t), H_ / 2 + (H_ / 2 - 0.5) * math.sin(t))
                 for t in [i * 2 * math.pi / 160 for i in range(160)]]
@@ -1033,6 +1036,170 @@ class _LipCap:
                  f"(AI width median {np.median(w) / self.w0:.2f}x of her photo)")
 
 
+class _LipMatch7:
+    """v7 (owner: "1st measure the closed mouth, then the speaking mouth must be the same shape,
+    size and colour").
+    1) Her real closed mouth is MEASURED once with Google's free MediaPipe face landmarker:
+       mouth width (corner to corner), upper-lip thickness, lower-lip thickness.
+    2) Every AI (speaking) frame is measured the SAME way (the AI lips are put into her photo and
+       the face points are found again).
+    3) Each frame is then gently reshaped so that width, upper lip and lower lip are exactly as on
+       her closed mouth - wider frames are narrowed, narrower frames are widened, thick lips made
+       thinner, thin lips fuller. The opening between the lips (the speech) is kept.
+       Only a soft oval around the mouth moves; nose, cheeks, jaw and chin stay. Values are smoothed
+       over time, so nothing jumps or flickers.
+    Colour: done afterwards by _LipCap (tone) = her real lip colour."""
+
+    UPO, UPI = (0, 37, 267), (13, 82, 312)      # outer top / inner bottom of the upper lip (3 columns)
+    LOI, LOO = (14, 87, 317), (17, 84, 314)     # inner top / outer bottom of the lower lip
+
+    def __init__(self, rig, box, log=print, wmin=0.85, wmax=1.15, tmin=0.7, tmax=1.35):
+        self.log, self.ok = log, False
+        self.box = box
+        self.bw, self.bh = box[2] - box[0], box[3] - box[1]
+        self.lim = (wmin, wmax, tmin, tmax)
+        try:
+            import mediapipe as mp
+        except ImportError:                      # first run after an update: install the free measuring tool
+            import subprocess, sys as _sys
+            log("   [lipsync] v7: installing mediapipe (first time only)...")
+            subprocess.run([_sys.executable, "-m", "pip", "install", "-q", "mediapipe"], check=False)
+            import mediapipe as mp
+        from mediapipe.tasks.python import vision, BaseOptions
+        import prepare_avatar
+        self.mp = mp
+        self.det = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=str(prepare_avatar._model("face_landmarker.task"))),
+            num_faces=1))
+        self.base = np.clip(rig.img, 0, 255).astype(np.uint8).copy()
+        # work on a square around her face only (faster, and the face is big enough to be found)
+        x0, y0, x1, y1 = box
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        s = max(self.bw, self.bh) * 1.9
+        H, W = self.base.shape[:2]
+        self.win = [int(max(0, cx - s / 2)), int(max(0, cy - s * 0.62)), int(min(W, cx + s / 2)), int(min(H, cy + s * 0.38))]
+        g = self._geom(None)
+        if g is None:
+            log("   [lipsync] v7 lip match: her closed mouth was not found - skipped")
+            return
+        self.W0, self.Tu0, self.Tl0 = g[0], g[3], g[4]
+        self.ok = self.W0 > 15 and self.Tu0 > 1 and self.Tl0 > 1
+        if self.ok:
+            log(f"   [lipsync] v7 closed mouth measured: width {self.W0:.1f}px, upper lip {self.Tu0:.1f}px, "
+                f"lower lip {self.Tl0:.1f}px (256px face)")
+
+    def _geom(self, patch):
+        """(width, centre x, opening top y, upper thick, lower thick, opening bottom y) in 256px patch units"""
+        img = self.base
+        if patch is not None:
+            img = self.base.copy()
+            p = Image.fromarray(np.asarray(patch, np.uint8)).resize((self.bw, self.bh), Image.LANCZOS)
+            x0, y0 = self.box[:2]
+            img[y0:y0 + self.bh, x0:x0 + self.bw] = np.asarray(p)[: img.shape[0] - y0, : img.shape[1] - x0]
+        wx0, wy0, wx1, wy1 = self.win
+        sub = np.ascontiguousarray(img[wy0:wy1, wx0:wx1])
+        r = self.det.detect(self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=sub))
+        if not r.face_landmarks:
+            return None
+        L = np.array([[q.x * sub.shape[1] + wx0, q.y * sub.shape[0] + wy0] for q in r.face_landmarks[0]])
+        L = (L - np.array(self.box[:2], np.float64)) * np.array([256.0 / self.bw, 256.0 / self.bh])
+        w = float(np.hypot(*(L[291] - L[61])))
+        cx = float((L[61, 0] + L[291, 0]) / 2)
+        tu = float(np.mean([L[i, 1] - L[o, 1] for o, i in zip(self.UPO, self.UPI)]))
+        tl = float(np.mean([L[o, 1] - L[i, 1] for i, o in zip(self.LOI, self.LOO)]))
+        return (w, cx, float(L[13, 1]), tu, tl, float(L[14, 1]))
+
+    @staticmethod
+    def _smooth(v, seg, k_med=5, k_mean=3):
+        out = v.copy()
+        for s_ in np.unique(seg):
+            ii = np.where(seg == s_)[0]
+            x = v[ii]
+            if len(x) >= 3:
+                xp = np.pad(x, k_med // 2, mode="edge")
+                x = np.median(np.stack([xp[j:j + len(x)] for j in range(k_med)]), 0)
+                xp = np.pad(x, k_mean // 2, mode="edge")
+                x = np.convolve(xp, np.ones(k_mean) / k_mean, "valid")
+            out[ii] = x
+        return out
+
+    def _warp(self, patch, cx, ya, yb, tu, tl, sx, ru, rl):
+        H = W = 256
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        W0 = self.W0
+        my = (ya + yb) / 2
+        dx = xx - cx
+        # width: soft oval around the mouth
+        rx = dx / (0.55 * W0)
+        ry = (yy - my) / np.where(yy < my, 0.30 * W0, 0.42 * W0)
+        w_ = np.clip(2.0 - np.sqrt(rx * rx + ry * ry), 0, 1)
+        w_ = w_ * w_ * (3 - 2 * w_)
+        xs = xx + w_ * dx * (1.0 / sx - 1.0)
+        # lip thickness: upper lip above the opening, lower lip below it; the opening itself is kept
+        D = 0.35 * W0
+        y = yy
+        src = y.copy()
+        up_e, up_e2 = ya - tu * ru, ya - tu              # new / old outer edge of the upper lip
+        m1 = (y >= up_e) & (y < ya)
+        src = np.where(m1, ya - (ya - y) / ru, src)
+        m2 = (y >= up_e - D) & (y < up_e)
+        src = np.where(m2, y + (up_e2 - up_e) * (1 - (up_e - y) / D), src)
+        lo_e, lo_e2 = yb + tl * rl, yb + tl
+        m3 = (y > yb) & (y <= lo_e)
+        src = np.where(m3, yb + (y - yb) / rl, src)
+        m4 = (y > lo_e) & (y <= lo_e + D)
+        src = np.where(m4, y + (lo_e2 - lo_e) * (1 - (y - lo_e) / D), src)
+        wx = np.clip((0.80 - np.abs(dx) / W0) / 0.35, 0, 1)
+        wx = wx * wx * (3 - 2 * wx)
+        ys = yy + wx * (src - yy)
+        return _sample(np.asarray(patch, np.float32), xs.astype(np.float32), ys.astype(np.float32))
+
+    def apply(self, patches):
+        if not self.ok or not patches:
+            return
+        keys = sorted(patches)
+        G = []
+        for k in keys:
+            try:
+                G.append(self._geom(patches[k]))
+            except Exception:
+                G.append(None)
+        found = [g is not None for g in G]
+        if sum(found) < max(5, 0.3 * len(keys)):
+            self.log(f"   [lipsync] v7 lip match: face points found in only {sum(found)}/{len(keys)} frames - skipped")
+            return
+        wmin, wmax, tmin, tmax = self.lim
+        A = np.array([g if g is not None else (np.nan,) * 6 for g in G], np.float64)
+        # frames without points: take the neighbours' values
+        idx = np.arange(len(keys))
+        for c in range(6):
+            ok = ~np.isnan(A[:, c])
+            A[:, c] = np.interp(idx, idx[ok], A[ok, c])
+        seg = np.r_[0, np.cumsum(np.diff(keys) > 3)]
+        sx = np.clip(self.W0 / np.maximum(A[:, 0], 1), wmin, wmax)
+        ru = np.where(A[:, 3] > 1, np.clip(self.Tu0 / np.maximum(A[:, 3], 0.5), tmin, tmax), 1.0)
+        rl = np.where(A[:, 4] > 1, np.clip(self.Tl0 / np.maximum(A[:, 4], 0.5), tmin, tmax), 1.0)
+        sx, ru, rl = self._smooth(sx, seg), self._smooth(ru, seg), self._smooth(rl, seg)
+        cx = self._smooth(A[:, 1], seg, 3, 3)
+        ya, yb = self._smooth(A[:, 2], seg, 3, 1), self._smooth(A[:, 5], seg, 3, 1)
+        tu, tl = self._smooth(A[:, 3], seg, 3, 3), self._smooth(A[:, 4], seg, 3, 3)
+        yb = np.maximum(yb, ya)
+        n = 0
+        for j, k in enumerate(keys):
+            if abs(sx[j] - 1) < 0.01 and abs(ru[j] - 1) < 0.02 and abs(rl[j] - 1) < 0.02:
+                continue
+            p = self._warp(patches[k], cx[j], ya[j], yb[j], max(tu[j], 0.5), max(tl[j], 0.5), sx[j], ru[j], rl[j])
+            patches[k] = np.clip(p, 0, 255).astype(np.uint8)
+            n += 1
+        self.log(f"   [lipsync] v7 lip match: {n}/{len(keys)} frames matched to her closed mouth "
+                 f"(AI width was {np.median(A[:, 0]) / self.W0:.2f}x, upper lip {np.median(A[:, 3]) / self.Tu0:.2f}x, "
+                 f"lower lip {np.median(A[:, 4]) / self.Tl0:.2f}x; points found in {sum(found)}/{len(keys)})")
+        try:
+            self.det.close()
+        except Exception:
+            pass
+
+
 class _Chain:
     def __init__(self, *f):
         self.f = [x for x in f if x is not None]
@@ -1215,6 +1382,11 @@ def _ai_mouth(rig, track, sr, acfg, log=print):
                 log("   [lipsync] mouth width: no change needed")
         except Exception as e:
             log(f"   [lipsync] mouth width skipped: {e}")
+    if acfg.get("lip_match7", False):         # v7: speaking mouth = her measured closed mouth (width + lip thickness)
+        try:
+            _LipMatch7(rig, box, log=log).apply(patches)
+        except Exception as e:
+            log(f"   [lipsync] v7 lip match skipped: {e}")
     if acfg.get("lip_cap", False):            # v5: AI mouth never wider / darker than her real mouth
         try:
             L256 = (P - np.array(box[:2], np.float64)) * np.array([256.0 / bw, 256.0 / bh])

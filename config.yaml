@@ -1,6 +1,6 @@
 # ---- PAUSE SWITCH: true = the bot makes and posts NOTHING (owner asked to check videos first) ----
 paused: true
-approval_video: "first-v1"   # while paused: make one test video with this name in preview/ (not posted)
+approval_video: "lips-v7"   # while paused: make one test video with this name in preview/ (not posted)
 
 # =====================================================================
 # CONFIGURATION  (operational settings — safe to commit)
@@ -54,7 +54,8 @@ reel:
     lip_thick: 1.0            # v4: natural lip thickness (no extra fullness)
     ai_detail: 0.0             # v5: like Zoya - no extra sharpening on the AI lips
     lip_cap: true              # v5: AI mouth never wider than her real closed mouth
-    lip_cap_width: 1.0
+    lip_cap_width: 9.0         # v7: width is matched by lip_match7 below - lip_cap now only gives the lips her real colour
+    lip_match7: true           # v7 (owner: "1st measure the closed mouth, speaking mouth same shape, size and colour"): width + upper/lower lip matched to her measured closed mouth
     lip_tone: 1.0              # v5: AI lips get the colour of her real lips
     talk_smile: 0.0            # v5: no smile pull on the mouth corners while talking
     lip_match_strength: 0.85   # 0 = off, 1 = exactly her photo's lip thickness
@@ -63,11 +64,11 @@ reel:
     ai_fill_share: 0.65        # fill pass stops at 65% of ai_max_minutes (~110 min) so the post is never late
     ai_max_minutes: 280         # approval round: plenty of time so the real AI lips are always used
     open_frac: 0.15            # how wide the mouth opens on loud sounds
-    head_motion: 0.7           # calmer: small natural nods only
-    head_move: 0.5             # calm, small head movement (user: "moving too much, looks fake")
+    head_motion: 0.85          # v7: owner "let them move a little naturally"
+    head_move: 0.7             # v7: a little more natural head movement
     head_turn: 0.3             # only slight left-right turns
-    camera_sway: 0.08          # almost steady camera
-    body_move: 0.4             # calm body
+    camera_sway: 0.14          # v7: slight hand-held feel
+    body_move: 0.55            # v7: a little natural body movement
     backdrop: "room"           # room = her own setting (library, study, podcast studio, courtyard...) changes with each look
     backdrop_blur: 0.006       # soft blur of the photo behind her (0 = sharp)
     backdrop_ids: [10, 11, 17, 28, 37, 54, 56, 82, 106, 110, 128, 152, 165, 189, 206, 213, 223, 235]   # free Unsplash photos (picsum.photos ids)          # gentle hand-held phone feel for the whole circle

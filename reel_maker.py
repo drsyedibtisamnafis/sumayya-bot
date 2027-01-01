@@ -699,9 +699,9 @@ def make_reel(quote, author, background, output, cfg=None, talk=None, author_spo
         asz = int(acfg.get("size", 260))
         ax = (W - asz) // 2
         ay = int(acfg.get("top_y", 1250))
-        if acfg.get("badge", "circle") in ("card", "arch", "hexagon", "diamond", "crescent"):   # card / shaped window, centred
+        if acfg.get("badge", "circle") in ("card", "arch", "hexagon", "diamond", "crescent", "octagon"):   # card / shaped window, centred
             ax = (W - int(acfg.get("card_size", [960, 760])[0])) // 2 + int(acfg.get("card_x_offset", 0))
-            if acfg.get("badge") in ("arch", "hexagon", "diamond", "crescent"):   # the soft glow sits around the window
+            if acfg.get("badge") in ("arch", "hexagon", "diamond", "crescent", "octagon"):   # the soft glow sits around the window
                 g = int(acfg.get("arch_glow", 22))
                 ax, ay = ax - g, ay - g
         if avatar_seq and acfg.get("badge", "circle") == "cutout":
