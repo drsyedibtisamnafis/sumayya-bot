@@ -232,6 +232,15 @@ def _make_approval_video(cfg, db):
     env = dict(os.environ, AI_MAX_MINUTES=str(int(min(left, float((cfg.get('reel') or {}).get('avatar', {}).get('ai_max_minutes', 280))))))
     r = subprocess.run(["python", "-u", "test_reel.py"], env=env, capture_output=True, text=True, timeout=int(left + 30) * 60)
     print(r.stdout[-6000:], r.stderr[-3000:])
+    # short check-log next to the video (only the lip/avatar lines - no keys or tokens)
+    logf = Path(f"preview/approval_{tag}_log.txt")
+    try:
+        keep = [ln for ln in (r.stdout + "\n" + r.stderr).splitlines()
+                if any(w in ln for w in ("[lipsync]", "[avatar]", "[voice]", "Error", "error", "PREVIEW", "AI lips"))]
+        logf.parent.mkdir(exist_ok=True)
+        logf.write_text("\n".join(keep[-200:]) + "\n", encoding="utf-8")
+    except Exception:
+        pass
     src = Path("preview/test_reel.mp4")
     if r.returncode != 0 or not src.exists():
         print("   approval video failed")
@@ -247,6 +256,8 @@ def _make_approval_video(cfg, db):
     git("config", "user.name", "quote-bot")
     git("config", "user.email", "quote-bot@users.noreply.github.com")
     git("add", "-f", str(dst))
+    if logf.exists():
+        git("add", "-f", str(logf))
     git("commit", "-m", f"Approval video {tag} (not posted)")
     git("pull", "--rebase")
     p = git("push")

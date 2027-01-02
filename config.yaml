@@ -1,6 +1,6 @@
 # ---- PAUSE SWITCH: true = the bot makes and posts NOTHING (owner asked to check videos first) ----
 paused: true
-approval_video: "lips-v7"   # while paused: make one test video with this name in preview/ (not posted)
+approval_video: "lips-v7b"   # while paused: make one test video with this name in preview/ (not posted)
 
 # =====================================================================
 # CONFIGURATION  (operational settings — safe to commit)
