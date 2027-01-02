@@ -1,0 +1,30 @@
+   [voice] downloading kokoro-v1.0.int8.onnx (first run only)…
+   [voice] downloading voices-v1.0.bin (first run only)…
+   [voice] af_nova: 5.9s
+   [avatar] photo: sumayya_avatar_8.jpg
+   [lipsync] models loaded in 0s
+   [lipsync] 4/726 frames, 2.6s per frame
+   [lipsync] 44/726 frames, 2.4s per frame
+   [lipsync] 84/726 frames, 2.5s per frame
+   [lipsync] 124/726 frames, 2.5s per frame
+   [lipsync] 164/726 frames, 2.6s per frame
+   [lipsync] 204/726 frames, 2.6s per frame
+   [lipsync] 244/726 frames, 2.6s per frame
+   [lipsync] 284/726 frames, 2.6s per frame
+   [lipsync] 324/726 frames, 2.6s per frame
+   [lipsync] 364/726 frames, 2.6s per frame
+   [lipsync] 404/726 frames, 2.6s per frame
+   [lipsync] 444/726 frames, 2.6s per frame
+   [lipsync] 484/726 frames, 2.6s per frame
+   [lipsync] 524/726 frames, 2.6s per frame
+   [lipsync] 564/726 frames, 2.6s per frame
+   [lipsync] 604/726 frames, 2.6s per frame
+   [lipsync] 644/726 frames, 2.6s per frame
+   [lipsync] 684/726 frames, 2.6s per frame
+   [lipsync] 724/726 frames, 2.6s per frame
+   [lipsync] v7 lip match skipped: libEGL.so.1: cannot open shared object file: No such file or directory
+   [lipsync] v5 lips: colour shift [-2.0, 5.0, -2.2] (to her real lip colour), 0/726 frames narrowed back to her real mouth width (AI width median 0.96x of her photo)
+   [lipsync] AI lips done: 726 AI frames (726 with blends) in 31.8 min
+   [avatar] human motion: 10 phrases, 26 stressed words
+An error occurred while trying to fetch /home/runner/.cache/musetalk/sd-vae: Error no file named diffusion_pytorch_model.safetensors found in directory /home/runner/.cache/musetalk/sd-vae.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
